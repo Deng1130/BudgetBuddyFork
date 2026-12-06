@@ -2,7 +2,7 @@
 
 Follow these steps to configure authentication for your own BudgetBuddy deployment.
 
-> **Note:** BudgetBuddy does **not** use Supabase Storage buckets or Edge Functions. Authentication and the PostgreSQL schema in `supabase/migrations/001_initial_schema.sql` are the only Supabase services required.
+> **Note:** BudgetBuddy does **not** use Supabase Storage buckets or Edge Functions. Authentication and the PostgreSQL schema in `supabase/migrations/001_initial_schema.sql` are the only Supabase services required. Run the schema migration **before** signing up users (if you already created users beforehand, re-running `001_initial_schema.sql` will backfill their `profiles` rows and apply all required `GRANT` permissions).
 
 ## 1. Enable Email/Password Auth
 1. Go to your [Supabase Dashboard](https://supabase.com/dashboard).

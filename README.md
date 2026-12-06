@@ -305,14 +305,17 @@ Create a new project in your [Supabase Dashboard](https://supabase.com/dashboard
 1. Open your [Supabase Project Dashboard](https://supabase.com/dashboard) and go to **SQL Editor**.
 2. Copy the entire contents of [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql), paste it into a new query, and click **Run**.
 
-Both options create:
+Both options are idempotent (safe to re-run) and create:
 - Enums (`bill_frequency`, `expense_category`)
-- Tables (`profiles`, `expenses`, `recurring_bills`, `recurring_bill_instances`) with foreign keys, check constraints, and indexes
+- Tables (`profiles`, `expenses`, `recurring_bills`, `recurring_bill_instances`) with foreign keys, check/unique constraints, and indexes
 - Row Level Security (RLS) policies on all tables
-- Stored procedure `generate_bill_instances`
-- Auth trigger `on_auth_user_created` → `handle_new_user`
+- Explicit `GRANT` privileges for Supabase API roles (`authenticated`, `service_role`) on `public` schema tables, sequences, and functions
+- Stored procedure `generate_bill_instances` (with ownership verification)
+- Auth trigger `on_auth_user_created` → `handle_new_user` (plus a backfill for any users created before running the migration)
 
 > **Seed Data:** No seed SQL is required. All tables are user-scoped via `auth.users` and RLS; signing up creates your profile automatically, and expense categories are defined in code.
+>
+> **Troubleshooting (`permission denied for table ...` or foreign key errors):** If you previously ran an older version of the schema or signed up a user before running `001_initial_schema.sql`, paste and re-run the latest [`supabase/migrations/001_initial_schema.sql`](supabase/migrations/001_initial_schema.sql) in the Supabase **SQL Editor** to apply missing table `GRANT`s and backfill `profiles`.
 
 ---
 
@@ -373,7 +376,7 @@ Once your Supabase database and Auth settings are ready, deploy your forked repo
 4. Add the following **Environment Variables** in Vercel (**Project Settings** → **Environment Variables**; find your Supabase values under **Supabase Dashboard** → **Project Settings** → **API**):
    - `NEXT_PUBLIC_SUPABASE_URL` → Your Supabase Project URL (`https://<your-project-ref>.supabase.co`)
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` → Your Supabase `anon` public key
-   - `NEXT_PUBLIC_SITE_URL` → Your expected Vercel production URL (e.g., `https://your-budgetbuddy.vercel.app`)
+   - `NEXT_PUBLIC_SITE_URL` → Your expected Vercel production URL **without a trailing slash** (e.g., `https://your-budgetbuddy.vercel.app`)
 5. Click **Deploy**.
 6. Copy the live production domain Vercel assigns (e.g., `https://your-budgetbuddy.vercel.app`). If it differs from what you entered in Step 4, update `NEXT_PUBLIC_SITE_URL` in Vercel **Environment Variables** and trigger a **Redeploy**.
 7. Update your Supabase Dashboard under **Authentication** → **URL Configuration**:
